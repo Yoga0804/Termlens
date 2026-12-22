@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="TermLens 词境：导入论文、点击术语，结合上下文获得解释、类比、概念思维图与 AI 追问的论文阅读助手。">
+<meta property="og:title" content="TermLens 词境｜论文阅读助手">
+<meta property="og:description" content="点词即得上下文解释 · AI 深度解析 · 概念思维图 · 嵌入论文的追问">
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235944ad'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3E词%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<title>TermLens 词境｜论文阅读助手</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--paper:#fff;--ink:#202b40;--muted:#627086;--line:#e1e6ee;--primary:#5944ad;--primary-soft:#f0edfb;--teal:#087e8b;--gold:#815d11;--shadow:0 8px 28px rgba(33,50,83,.07);--reader-font-size:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #71c6d0;outline-offset:2px}
+[hidden]{display:none!important}button:disabled{cursor:default;opacity:.5}
+body.modal-open{overflow:hidden}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1440px;margin:auto;display:flex;align-items:center;gap:24px;padding:12px 26px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;min-width:max-content}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7159c8,#31a4a4);color:#fff;font-weight:800}
+.brand-name{font-weight:750}.brand-sub{display:block;color:var(--muted);font-size:10px;letter-spacing:1.3px;line-height:1.2}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-size:14px}
+.tab:hover,.tab.active{background:var(--primary-soft);color:var(--primary)}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.nav-status{font-size:12px;color:var(--muted)}.nav-status.on{color:var(--teal)}
+.user-menu{position:relative}
+.user-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(135deg,#7159c8,#31a4a4);color:#fff;font-weight:700;font-size:14px}
+.user-dropdown{position:absolute;right:0;top:44px;width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(31,39,64,.18);padding:6px;z-index:50}
+.user-dropdown button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:8px;font-size:13px;color:var(--ink)}
+.user-dropdown button:hover{background:var(--primary-soft)}
+.user-dropdown .tag-ml-auto{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:99px;background:#fff4e3;color:#805d19}
+main{max-width:1440px;margin:auto;padding:22px 24px 48px}.view{display:none}.view.active{display:block}
+.guide-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(125deg,#f0eaff,#eafaf8);border:1px solid #ded8f6;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#4a4364}
+.guide-strip b{color:#382686;font-weight:650}.guide-strip .step{display:flex;gap:6px;align-items:center}.guide-strip .num{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#5944ad;color:#fff;font-size:11px}
+.reader-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(380px,.88fr);align-items:start;gap:18px}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}
+.filename{font-weight:650;margin-right:auto;min-width:160px;overflow-wrap:anywhere}.subtle{font-size:12px;color:var(--muted)}
+.font-ctl{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px}.font-ctl button{padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+.btn{border:0;border-radius:9px;padding:9px 14px;background:var(--primary);color:#fff;font-size:13px;font-weight:650}.btn:hover{filter:brightness(1.07)}
+.btn.secondary{background:#f1f3f7;color:#34415a;border:1px solid var(--line)}.btn.small{padding:6px 10px;font-size:12px}
+input[type=file]{display:none}
+.reading-hint{padding:9px 17px;border-bottom:1px solid var(--line);background:#fafbfe;color:var(--muted);font-size:12px}
+.quick-lookup{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.quick-lookup input{flex:1;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink)}
+.paper-text{min-height:500px;max-height:calc(100vh - 260px);overflow:auto;padding:22px 25px;color:#344158;line-height:2.05;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Georgia","Songti SC","SimSun",serif;font-size:var(--reader-font-size,16px)}
+.paper-text:empty:before{content:"打开或粘贴一篇论文，术语会在这里标出来。";color:#8b96a8}
+.term{color:#5240a3;font-weight:650;border-radius:4px;background:linear-gradient(transparent 67%,rgba(130,110,213,.20) 67%);cursor:pointer}
+.term:hover,.term.selected{background:#ece8fb;color:#382686}
+.term.ext{color:#146d76;background:linear-gradient(transparent 67%,rgba(36,158,166,.18) 67%);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.reader-footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;background:#f0f2f6;color:#536078;font-size:11px}
+.badge.local{background:#f0edfb;color:#5441a5}
+.badge.draft{background:#f6f7f9;color:#8b96a8;border:1px dashed #c9d1de}
+.badge.core{background:#f0edfb;color:#5441a5;border:1px solid #d9cff5}
+.panel-head{padding:20px 20px 14px}.term-title{font-size:25px;line-height:1.25;font-weight:700;overflow-wrap:anywhere;color:#382e68}
+.term-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.panel-content{padding:17px 20px 22px;max-height:calc(100vh - 190px);overflow:auto}
+.definition{font-size:15px;line-height:1.9;color:#344158;white-space:pre-line}
+.draft-note{margin-top:8px;font-size:11px;color:#8b96a8}
+.analogy{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf7ea;color:#755611;font-size:13px;line-height:1.8}
+.related{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
+.related button{border:1px solid #ded8f6;border-radius:99px;padding:5px 10px;background:#f7f5fd;color:#5240a3;font-size:12px}
+.context-box{margin-top:14px;border:1px solid var(--line);border-radius:9px;background:#fafbfe}
+.context-box summary{cursor:pointer;padding:9px 12px;color:var(--muted);font-size:12px}
+.context-box blockquote{margin:0;padding:0 12px 12px;color:#455269;font:13px/1.8 "Georgia","Songti SC","SimSun",serif}
+.context-box mark{padding:0 2px;border-radius:3px;background:#fff0b8;color:#5e4814}
+.timeline{margin:14px 0 0;padding:0 0 0 4px;list-style:none}
+.timeline li{position:relative;padding:0 0 10px 16px;font-size:13px;color:#455269}
+.timeline li:before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:50%;background:#5944ad}
+.timeline li:after{content:"";position:absolute;left:5px;top:16px;bottom:-2px;width:1px;background:var(--line)}
+.timeline li:last-child:after{display:none}.timeline b{color:#382686;font-weight:650}
+.note-label{display:block;margin-top:18px;font-size:12px;color:var(--muted)}
+.note-input{display:block;width:100%;min-height:76px;resize:vertical;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:var(--ink);background:#fbfcfe}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.panel-message{padding:10px 12px;border-radius:9px;background:#f3f5f9;color:#58657b;font-size:12px;line-height:1.7;margin:9px 0}
+.panel-message.error{background:#fff6e7;color:#755611}
+.ai-card{margin:18px 0 0;padding:15px;border:1px solid #dcd6ef;border-radius:12px;background:linear-gradient(150deg,#faf8ff,#f6fbfc)}
+.ai-card h3{margin:0;font-size:15px;color:#423575}
+.ai-card h4{margin:16px 0 5px;font-size:13px;color:#423575}
+.ai-card p{margin:7px 0;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ai-heading select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff;color:var(--ink);font-size:12px}
+.skeleton{height:12px;border-radius:5px;margin:10px 0;background:linear-gradient(90deg,#edf0f5,#fafbfe,#edf0f5);background-size:200% 100%;animation:loading 1.5s infinite}
+.skeleton.short{width:65%}@keyframes loading{to{background-position:-200% 0}}
+.ai-graph svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:9px}
+.ai-graph text{cursor:pointer}
+.fu-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.fu-chips button{border:1px solid #ded8f6;border-radius:99px;padding:5px 11px;background:#f7f5fd;color:#5240a3;font-size:12px}
+.fu-input-row{display:flex;gap:6px}.fu-input-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--ink);background:#fbfcfe}
+.fu-turn{margin:10px 0;padding:10px 12px;border-radius:9px;background:#f5f6fa}
+.fu-turn .q{font-size:12px;color:var(--muted);margin-bottom:4px}
+.fu-turn .a{font-size:14px;line-height:1.8;color:#344158;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-row{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.fb-row button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;font-size:12px;color:var(--ink)}
+.catalog-head{padding:24px 22px 16px}.catalog-head h1{font-size:25px;margin:0;color:#382e68}.catalog-head p{color:var(--muted);font-size:13px;margin:6px 0 0}
+.search-row{display:flex;gap:9px;padding:0 22px 16px;flex-wrap:wrap}.search-row input,.search-row select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}
+.search-row input{flex:1;min-width:220px}
+.catalog-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 13px}.catalog-count{padding:0 22px 12px;color:var(--muted);font-size:12px}
+.library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 22px 22px}
+.word-card{display:flex;flex-direction:column;text-align:left;width:100%;min-height:140px;padding:14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+.word-card:hover{border-color:#aaa0dc;box-shadow:0 6px 18px rgba(66,56,124,.09)}
+.word-card.draft-card{background:#fbfcfd;border-style:dashed}
+.word-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.word-top strong{font-size:15px}.word-cat{margin-left:auto;color:var(--muted);font-size:10px;text-align:right}
+.word-def{margin-top:8px;color:#526078;font-size:12px;line-height:1.65}
+.word-footer{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.pagination{display:flex;gap:12px;justify-content:center;align-items:center;padding:0 22px 22px}
+.empty-state{padding:20px;color:var(--muted);text-align:center;grid-column:1/-1}
+.paper-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:0 22px 22px}
+.paper-card{padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.paper-card h2{font-size:17px;line-height:1.55;margin:10px 0}.paper-card p{font-size:13px;color:var(--muted)}
+.paper-card .q{color:#087e8b;font-size:13px;margin-top:8px}
+.help-body{max-width:860px;margin:auto;padding:10px 22px 30px}
+.help-body h2{font-size:19px;color:#382e68;margin:26px 0 8px}
+.help-body p,.help-body li{font-size:14px;color:#455269;line-height:1.9}
+.help-body ol,.help-body ul{padding-left:22px}
+.help-step{display:flex;gap:12px;align-items:flex-start;background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.help-step .num{flex-shrink:0;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5944ad;color:#fff;font-size:12px;font-weight:700}
+.help-kbd{background:#f0f2f6;border:1px solid #d5dbe5;border-radius:5px;padding:1px 6px;font-size:12px;font-family:monospace}
+.help-faq details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fff}
+.help-faq summary{cursor:pointer;padding:12px 14px;font-size:14px;font-weight:650;color:#34415a}
+.help-faq details p{padding:0 14px 12px;margin:0}
+.modal-wrap{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:18px;background:rgba(29,39,60,.35)}
+.modal-wrap.open{display:grid}
+.modal{width:min(720px,100%);max-height:90vh;overflow:auto;padding:21px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 70px rgba(25,39,66,.2)}
+.modal h2{font-size:18px;margin:0 0 5px}.modal>p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.modal textarea{width:100%;min-height:250px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--ink);background:#fbfcfe;line-height:1.7}
+.modal label{display:block;margin-top:12px;font-size:13px;font-weight:650}
+.modal input{width:100%;margin-top:6px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:var(--ink)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,15px);opacity:0;pointer-events:none;z-index:60;background:#202b40;color:#fff;padding:10px 15px;border-radius:9px;font-size:12px;transition:.2s;max-width:85vw}#toast.show{opacity:1;transform:translate(-50%,0)}
+#panelFab{display:none;position:fixed;right:16px;bottom:16px;z-index:25;max-width:70vw;box-shadow:0 10px 30px rgba(50,40,110,.35)}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:1000px){
+.reader-grid{grid-template-columns:1fr}
+.paper-text{max-height:none;min-height:50vh}
+aside#analysisPanel{position:fixed;left:0;right:0;bottom:0;top:9vh;z-index:40;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s ease-out;box-shadow:0 -10px 40px rgba(25,39,66,.25)}
+aside#analysisPanel.sheet-open{transform:translateY(0)}
+#panelFab{display:inline-flex;gap:8px;align-items:center}
+.panel-content{max-height:none}
+.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.sheet-open{overflow:hidden}
+}
+@media(max-width:620px){
+.nav{padding:9px 12px;gap:12px}.brand-sub{display:none}.nav-status{display:none}
+main{padding:12px 10px 30px}.paper-text{padding:16px;line-height:1.95}
+.library-grid{grid-template-columns:1fr;padding:0 12px 16px}
+.search-row,.catalog-actions{padding-left:12px;padding-right:12px}
+.catalog-count,.catalog-head{padding-left:14px;padding-right:14px}.catalog-head h1{font-size:21px}
+.paper-shelf{padding:0 12px 16px}
+.user-dropdown{position:fixed;right:10px;left:10px;top:60px;width:auto}
+.btn{padding:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto;transition:none!important}.skeleton{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand"><div class="brand-mark">词</div><div><span class="brand-name">TermLens 词境</span><span class="brand-sub">上下文术语解读 · AI 深度解析</span></div></div>
+  <nav class="tabs" aria-label="主导航">
+    <button class="tab active" data-view="0">阅读论文</button>
+    <button class="tab" data-view="1">全部词库</button>
+    <button class="tab" data-view="2">专题论文</button>
+    <button class="tab" data-view="3">帮助</button>
+  </nav>
+  <div class="nav-right">
+    <div class="nav-status" id="aiStatusBadge">检查 AI 服务…</div>
+    <div class="user-menu">
+      <button class="user-btn" id="userMenuBtn" aria-label="用户菜单" aria-haspopup="true">我</button>
+      <div class="user-dropdown" id="userDropdown" hidden>
+        <button type="button" onclick="openHelp()"><span>使用说明与帮助</span></button>
+        <button type="button" onclick="openAIStatus()"><span>AI 服务状态</span></button>
+        <button type="button" onclick="openDataManage()"><span>数据管理</span></button>
+        <button type="button" onclick="openApiSettings()"><span>自定义 API Key</span><span class="tag-ml-auto" id="byokTag">演示版未启用</span></button>
+        <button type="button" onclick="openAbout()"><span>关于 TermLens</span></button>
+      </div>
+    </div>
+  </div>
+</div></header>
+<main>
+<section id="v0" class="view active">
+<div class="guide-strip" id="guideStrip">
+  <span class="step"><span class="num">1</span>点正文中的<b>紫色术语</b>试试</span>
+  <span class="step"><span class="num">2</span>点「打开 / 粘贴论文」换你自己的论文</span>
+  <span class="step"><span class="num">3</span>点 <b>AI 深度解析</b>，再试试下方「继续追问」</span>
+  <button class="btn secondary small" style="margin-left:auto" onclick="document.getElementById('guideStrip').remove()">知道了</button>
+</div>
+<div class="reader-grid">
+  <section class="card" aria-label="论文阅读区">
+    <div class="toolbar">
+      <span class="filename" id="docTitle">教学示例 · 从研究问题到可靠结论</span>
+      <span id="docStats" class="badge">示例</span>
+      <div class="font-ctl" aria-label="阅读字号"><span>正文</span><button id="fontDown" type="button" aria-label="缩小字号">A−</button><button id="fontUp" type="button" aria-label="放大字号">A+</button></div>
+      <button class="btn" onclick="openModal('importModal')">打开 / 粘贴论文</button>
+      <button class="btn secondary small" onclick="exportMyData()">导出我的数据</button>
+      <button class="btn secondary small" onclick="loadDemo()">示例</button>
+    </div>
+    <div class="reading-hint">点击标记词直接查看解释；拖选一段文字可「解释选中词」或「降难度重述选中段」。行内 $公式$ 会自动渲染。</div>
+    <form id="quickLookupForm" class="quick-lookup">
+      <input id="quickTerm" maxlength="80" placeholder="输入任意术语，先查本地词库" aria-label="输入要解释的术语">
+      <button class="btn small" type="submit">查解释</button>
+      <button id="explainSelectionBtn" class="btn secondary small" type="button" disabled>解释选中词</button>
+      <button id="rephraseSelectionBtn" class="btn secondary small" type="button" disabled>重述选中段</button>
+    </form>
+    <article id="docBody" class="paper-text" tabindex="0"></article>
+    <div class="reader-footer"><span class="badge core">紫色：精华词条</span><span class="badge draft">虚线框：扩展词条（AI 草稿待审校）</span><span class="badge local">青色虚线：文中缩写或补充</span></div>
+  </section>
+  <aside class="card" id="analysisPanel" aria-label="术语解释">
+    <div class="panel-head">
+      <div style="display:flex;gap:10px;align-items:center"><div id="pTerm" class="term-title" style="flex:1">先选一个术语</div><button id="sheetCloseBtn" class="btn secondary small" style="display:none" onclick="closeSheet()">收起</button></div>
+      <div class="term-meta">
+        <span id="pCat" class="badge">论文阅读</span>
+        <span id="pSource" class="badge local">本地词库</span>
+        <button id="favoriteBtn" class="btn secondary small" disabled>☆ 收藏</button>
+      </div>
+    </div>
+    <div class="panel-content">
+      <div id="definition" class="definition">打开示例或导入论文，再点击文中的术语。</div>
+      <div class="draft-note">词库为教学草稿，释义尚未逐条专家审校，欢迎指正。</div>
+      <details id="termContext" class="context-box" hidden><summary>查看这篇论文中的原句</summary><blockquote id="contextText"></blockquote></details>
+      <div id="analogy" class="analogy" hidden></div>
+      <div id="timeline" class="timeline" hidden></div>
+      <div id="related" class="related"></div>
+      <div class="action-row">
+        <button class="btn secondary small" onclick="translateCurrentTerm()">翻译这个词</button>
+        <button class="btn secondary small" onclick="translateContext()">翻译该词所在句</button>
+      </div>
+      <section id="aiCard" class="ai-card" aria-label="上下文 AI 解析">
+        <div class="ai-heading"><h3>结合原句，再读深一点</h3><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="subtle" for="aiLevel">深度</label><select id="aiLevel"><option value="simple">通俗</option><option value="standard" selected>标准（本科）</option><option value="deep">深入</option></select><button id="aiExpandBtn" class="btn small" type="button" disabled>✨ AI 深度解析</button><button id="aiCancelBtn" class="btn secondary small" type="button" hidden>取消等待</button></span></div>
+        <p class="subtle">点击后仅发送当前术语与原句（≤2000 字）。</p>
+        <details id="aiContextDetails" class="context-box"><summary>查看 / 补充用于解析的原句</summary><textarea id="aiContextInput" class="note-input" maxlength="2000" placeholder="从正文点击术语会自动带入原句；也可手动粘贴。" style="min-height:90px"></textarea></details>
+        <div id="aiStatus" class="panel-message">正在检查 AI 服务状态…</div>
+        <div id="aiLoading" hidden aria-label="AI 正在思考中"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton short"></div></div>
+        <div id="aiResult" hidden>
+          <div id="aiProvenance" class="subtle"></div>
+          <h4>在这里是什么意思</h4><p id="aiExplanation"></p>
+          <h4>回到原句</h4><p id="aiContextNote"></p>
+          <h4>生活类比</h4><p id="aiAnalogy"></p>
+          <h4 id="aiMisuseTitle" hidden>常见误用</h4><p id="aiMisuse" hidden></p>
+          <h4 id="aiExampleTitle" hidden>举个例子</h4><p id="aiExample" hidden></p>
+          <h4>概念关系图</h4><div id="aiGraph" class="ai-graph"></div>
+          <div id="aiNodeButtons" class="related"></div>
+          <h4>阅读提醒</h4><p id="aiCaveat"></p>
+          <div class="fb-row" id="aiFeedback">这次解析有帮助吗？
+            <button type="button" onclick="feedback('ai',1)">👍 有帮助</button>
+            <button type="button" onclick="feedback('ai',0)">👎 有误</button>
+            <span id="aiFeedbackThanks" hidden>已记录，谢谢反馈。</span>
+          </div>
+          <h4>继续追问</h4>
+          <div id="fuChips" class="fu-chips"></div>
+          <div class="fu-input-row">
+            <input id="fuInput" maxlength="300" placeholder="继续问点别的…（300 字内）" aria-label="追问输入">
+            <button id="fuAsk" class="btn small" type="button">提问</button>
+          </div>
+          <div id="fuTurns"></div>
+        </div>
+      </section>
+      <div class="fb-row" id="localFeedback" hidden>本条释义有帮助吗？
+        <button type="button" onclick="feedback('local',1)">👍 有帮助</button>
+        <button type="button" onclick="feedback('local',0)">👎 有误</button>
+        <span id="localFeedbackThanks" hidden>已记录，谢谢反馈。</span>
+      </div>
+      <label class="note-label" for="termNote">我的阅读笔记</label>
+      <textarea id="termNote" class="note-input" maxlength="4000" placeholder="记录自己的理解、疑问或论文中的原句…"></textarea>
+      <div class="action-row">
+        <button class="btn secondary small" onclick="exportMyData()">导出我的数据</button>
+        <button class="btn secondary small" onclick="openModal('addTermModal')">＋ 添加自己的词条</button>
+      </div>
+      <div id="lookupStatus" aria-live="polite"></div>
+    </div>
+  </aside>
+</div>
+</section>
+<section id="v1" class="view">
+  <div class="card">
+    <div class="catalog-head"><h1>全部离线词条</h1><p>搜索中文名、英文名或缩写。实线卡片为精华词条（详细审校中），虚线卡片为扩展词条（AI 辅助生成、待审校）。</p></div>
+    <div class="search-row">
+      <input id="libraryFilter" placeholder="例如：置信区间、Transformer、Recall">
+      <select id="libraryCategory"><option value="">全部分类</option></select>
+      <select id="librarySource">
+        <option value="">全部来源</option><option value="core">精华词条</option><option value="draft">扩展词条</option>
+        <option value="personal">我的词条</option><option value="favorite">我的收藏</option>
+      </select>
+    </div>
+    <div class="catalog-actions">
+      <button class="btn secondary small" onclick="exportDictionary()">导出我的离线词库</button>
+      <button class="btn secondary small" onclick="document.getElementById('libraryImport').click()">导入词条 JSON</button>
+      <input id="libraryImport" type="file" accept=".json,application/json" onchange="importDictionary(event)">
+    </div>
+    <div id="libraryCount" class="catalog-count"></div>
+    <div id="libraryList" class="library-grid"></div>
+    <div class="pagination"><button id="prevPageBtn" class="btn secondary small">上一页</button><span id="pageLabel" class="subtle"></span><button id="nextPageBtn" class="btn secondary small">下一页</button></div>
+  </div>
+</section>
+<section id="v2" class="view">
+  <div class="card">
+    <div class="catalog-head"><h1>从这 8 篇论文开始</h1><p>按分割网络、损失函数、CT 重建与非视域成像建立阅读路线。点「设为正文」可载入导读文本体验标记。</p></div>
+    <div class="catalog-actions"><span class="badge">入门：U-Net → Dice / Focal → Boundary</span><span class="badge">进阶：TransUNet → Swin-Unet → 重建与非视域</span></div>
+    <div id="paperShelf" class="paper-shelf"></div>
+  </div>
+</section>
+<section id="v3" class="view"><div class="card"><div class="catalog-head"><h1>使用说明与帮助</h1><p>三分钟上手 TermLens，以及常见问题的解答。</p></div><div id="helpBody" class="help-body"></div></div></section>
+</main>
+<button id="panelFab" class="btn" type="button" onclick="openSheet()"><span id="fabTerm">查看解释</span></button>
+<div id="importModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>打开论文</h2>
+  <p>支持 PDF（首次需联网加载阅读组件）、TXT / Markdown；也可以直接粘贴论文文字。</p>
+  <div class="action-row"><label class="btn secondary small" for="paperFile">选择论文文件</label><input id="paperFile" type="file" accept=".pdf,.txt,.md,text/plain,text/markdown,application/pdf"><span id="fileStatus" class="subtle">PDF 最大 25MB；纯文字无需下载额外组件。</span></div>
+  <textarea id="importText" placeholder="也可直接粘贴摘要或论文段落…"></textarea>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('importModal')">取消</button><button class="btn" onclick="importUserText()">打开论文</button></div>
+</div></div>
+<div id="translateModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2 id="translateTitle">翻译</h2>
+  <p id="translateSrc" class="subtle"></p>
+  <div class="modal-actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn secondary small" onclick="copyTranslation()">复制译文</button><button class="btn secondary small" onclick="closeModal('translateModal')">关闭</button></div>
+  <textarea id="translateOutput" readonly style="min-height:280px"></textarea>
+</div></div>
+<div id="entryModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2 id="entryTitle">词条</h2>
+  <p id="entryMeta" class="subtle"></p>
+  <div id="entryDef" class="definition" style="margin-top:6px"></div>
+  <div id="entryAnalogy" class="analogy" hidden></div>
+  <div id="entryRelated" class="related"></div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('entryModal')">关闭</button><button class="btn" onclick="entryToPanel()">去 AI 解析 →</button></div>
+</div></div>
+<div id="statusModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>AI 服务状态</h2>
+  <div id="statusBody" class="panel-message" style="white-space:pre-line"></div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('statusModal')">关闭</button></div>
+</div></div>
+<div id="dataModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>数据管理</h2>
+  <p>你的收藏、笔记、个人词条、反馈记录都保存在本浏览器中，不上传任何服务器。</p>
+  <div class="action-row">
+    <button class="btn small" onclick="exportMyData();closeModal('dataModal')">导出全部（JSON）</button>
+    <button class="btn secondary small" onclick="document.getElementById('dataImport').click()">导入数据</button>
+    <input id="dataImport" type="file" accept=".json" onchange="importMyData(event)">
+    <button class="btn secondary small" onclick="clearMyData()">清除全部本地数据</button>
+  </div>
+  <div id="dataInfo" class="panel-message" style="margin-top:12px"></div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('dataModal')">关闭</button></div>
+</div></div>
+<div id="apiModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>自定义 API Key</h2>
+  <div id="apiEnabledBox" hidden>
+    <p>已开放：填入你自己的 API Key 后，AI 解析将优先使用你的 Key（不消耗平台额度）。Key 只保存在本浏览器。</p>
+    <label>接口地址（OpenAI 兼容）<input id="userApiBase" placeholder="https://api.deepseek.com"></label>
+    <label>模型 ID<input id="userApiModel" placeholder="deepseek-chat"></label>
+    <label>API Key<input id="userApiKey" type="password" placeholder="sk-..."></label>
+    <div class="modal-actions"><button class="btn secondary small" onclick="clearUserApi()">清除</button><button class="btn small" onclick="saveUserApi()">保存</button></div>
+  </div>
+  <div id="apiDisabledBox">
+    <p>演示版暂未启用此功能——当前 AI 服务由平台统一提供，无需配置。</p>
+    <p>正式部署时，管理员只需在 Worker 环境变量中设置 <span class="help-kbd">BYOK_ENABLED=true</span>，此入口即自动开放，用户可选择使用自己的 Key。</p>
+  </div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('apiModal')">关闭</button></div>
+</div></div>
+<div id="aboutModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>关于 TermLens 词境</h2>
+  <p>TermLens 词境 · 论文阅读助手</p>
+  <p>点词即得上下文解释 · AI 深度解析 · 概念思维图 · 嵌入论文的追问</p>
+  <p>词库遵循"有限词库构建原则"：以概念为锚、释义写边界、状态可标注、边界有兜底。</p>
+  <p>基础释义与 AI 解析分别标注；请回到论文核对。AI 结果由模型生成，可能出错。</p>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('aboutModal')">关闭</button></div>
+</div></div>
+<div id="addTermModal" class="modal-wrap" role="dialog" aria-modal="true"><div class="modal">
+  <h2>添加自己的词条</h2>
+  <p>保存到当前浏览器，可在「全部词库」搜索；也可导出后发给队友。</p>
+  <label>术语<input id="newTerm" maxlength="80" placeholder="中文名、英文名或缩写"></label>
+  <label>简单解释<textarea id="newDef" class="note-input" maxlength="5000" placeholder="用自己的话解释，并注明不确定之处"></textarea></label>
+  <label>别名（可选）<input id="newAliases" maxlength="400" placeholder="多个别名用逗号分开"></label>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal('addTermModal')">取消</button><button class="btn" onclick="addPersonalTerm()">保存词条</button></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>基础释义与 AI 解析分别标注；请回到论文核对。AI 结果由模型生成，可能出错。</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" defer></script>
+<script src="dict.js"></script>
+<script src="glossary.js"></script>
+<script src="terms-draft.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
