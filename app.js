@@ -17,7 +17,7 @@ const make = (tag, cls, text) => {
 };
 
 /* ---------- 全局配置 ---------- */
-const WORKER_BASE = 'http://127.0.0.1:8787'; // 联调地址；部署后改为 Worker 地址
+const WORKER_BASE = 'https://termlens.1826373013.workers.dev'; // 线上 Worker 地址
 
 /* ---------- 本地存储 ---------- */
 const store = {
