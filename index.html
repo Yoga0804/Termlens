@@ -132,14 +132,14 @@ input[type=file]{display:none}
 .modal input{width:100%;margin-top:6px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:var(--ink)}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,15px);opacity:0;pointer-events:none;z-index:60;background:#202b40;color:#fff;padding:10px 15px;border-radius:9px;font-size:12px;transition:.2s;max-width:85vw}#toast.show{opacity:1;transform:translate(-50%,0)}
-#panelFab{display:none;position:fixed;right:16px;bottom:16px;z-index:25;max-width:70vw;box-shadow:0 10px 30px rgba(50,40,110,.35)}
+#panelFab{display:none;position:fixed;right:16px;bottom:16px;z-index:25;max-width:70vw;box-shadow:0 10px 30px rgba(50,40,110,.35)}#sheetCloseBtn{display:none}
 footer{padding:18px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:1000px){
 .reader-grid{grid-template-columns:1fr}
 .paper-text{max-height:none;min-height:50vh}
 aside#analysisPanel{position:fixed;left:0;right:0;bottom:0;top:9vh;z-index:40;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s ease-out;box-shadow:0 -10px 40px rgba(25,39,66,.25)}
 aside#analysisPanel.sheet-open{transform:translateY(0)}
-#panelFab{display:inline-flex;gap:8px;align-items:center}
+#panelFab{display:inline-flex;gap:8px;align-items:center}body.sheet-open #panelFab{display:none}#sheetCloseBtn{display:inline-flex;align-items:center;flex-shrink:0}
 .panel-content{max-height:none}
 .library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.sheet-open{overflow:hidden}
@@ -206,11 +206,11 @@ main{padding:12px 10px 30px}.paper-text{padding:16px;line-height:1.95}
       <button id="rephraseSelectionBtn" class="btn secondary small" type="button" disabled>重述选中段</button>
     </form>
     <article id="docBody" class="paper-text" tabindex="0"></article>
-    <div class="reader-footer"><span class="badge core">紫色：精华词条</span><span class="badge draft">虚线框：扩展词条（AI 草稿待审校）</span><span class="badge local">青色虚线：文中缩写或补充</span></div>
+    <div class="reader-footer"><span class="badge core">紫色：精华词条</span><span class="badge draft">虚线框：扩展词条</span><span class="badge local">青色虚线：文中缩写或补充</span></div>
   </section>
   <aside class="card" id="analysisPanel" aria-label="术语解释">
     <div class="panel-head">
-      <div style="display:flex;gap:10px;align-items:center"><div id="pTerm" class="term-title" style="flex:1">先选一个术语</div><button id="sheetCloseBtn" class="btn secondary small" style="display:none" onclick="closeSheet()">收起</button></div>
+      <div style="display:flex;gap:10px;align-items:center"><div id="pTerm" class="term-title" style="flex:1">先选一个术语</div><button id="sheetCloseBtn" class="btn secondary small" onclick="closeSheet()">收起</button></div>
       <div class="term-meta">
         <span id="pCat" class="badge">论文阅读</span>
         <span id="pSource" class="badge local">本地词库</span>
@@ -219,7 +219,7 @@ main{padding:12px 10px 30px}.paper-text{padding:16px;line-height:1.95}
     </div>
     <div class="panel-content">
       <div id="definition" class="definition">打开示例或导入论文，再点击文中的术语。</div>
-      <div class="draft-note">词库为教学草稿，释义尚未逐条专家审校，欢迎指正。</div>
+      <div class="draft-note">释义供参考，欢迎指正。</div>
       <details id="termContext" class="context-box" hidden><summary>查看这篇论文中的原句</summary><blockquote id="contextText"></blockquote></details>
       <div id="analogy" class="analogy" hidden></div>
       <div id="timeline" class="timeline" hidden></div>
@@ -276,7 +276,7 @@ main{padding:12px 10px 30px}.paper-text{padding:16px;line-height:1.95}
 </section>
 <section id="v1" class="view">
   <div class="card">
-    <div class="catalog-head"><h1>全部离线词条</h1><p>搜索中文名、英文名或缩写。实线卡片为精华词条（详细审校中），虚线卡片为扩展词条（AI 辅助生成、待审校）。</p></div>
+    <div class="catalog-head"><h1>全部离线词条</h1><p>搜索中文名、英文名或缩写。实线卡片为精华词条，虚线卡片为扩展词条。</p></div>
     <div class="search-row">
       <input id="libraryFilter" placeholder="例如：置信区间、Transformer、Recall">
       <select id="libraryCategory"><option value="">全部分类</option></select>
@@ -297,7 +297,7 @@ main{padding:12px 10px 30px}.paper-text{padding:16px;line-height:1.95}
 </section>
 <section id="v2" class="view">
   <div class="card">
-    <div class="catalog-head"><h1>从这 8 篇论文开始</h1><p>按分割网络、损失函数、CT 重建与非视域成像建立阅读路线。点「设为正文」可载入导读文本体验标记。</p></div>
+    <div class="catalog-head"><h1>六篇论文导读</h1><p>按分割网络、损失函数、CT 重建与非视域成像建立阅读路线。点「设为正文」可载入导读文本体验标记。</p></div>
     <div class="catalog-actions"><span class="badge">入门：U-Net → Dice / Focal → Boundary</span><span class="badge">进阶：TransUNet → Swin-Unet → 重建与非视域</span></div>
     <div id="paperShelf" class="paper-shelf"></div>
   </div>

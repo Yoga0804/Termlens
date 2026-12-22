@@ -17,7 +17,7 @@ const make = (tag, cls, text) => {
 };
 
 /* ---------- 全局配置 ---------- */
-const WORKER_BASE = 'https://termlens.1826373013.workers.dev'; // 线上 Worker 地址
+const WORKER_BASE = 'https://api.termlens.yoga'; // 线上 Worker 地址（自有域名）
 
 /* ---------- 本地存储 ---------- */
 const store = {
@@ -365,12 +365,12 @@ function selectTerm(term) {
 function renderPanel(term, d) {
   $('pTerm').textContent = term;
   $('pCat').textContent = d.cat || '论文阅读';
-  $('pSource').textContent = d.origin === 'core' ? '精华词条' : d.origin === 'draft' ? 'AI 扩展草稿' : d.origin === 'personal' ? '我的词条' : '本地词库';
+  $('pSource').textContent = d.origin === 'core' ? '精华词条' : d.origin === 'draft' ? '普通词条' : d.origin === 'personal' ? '我的词条' : '本地词库';
 
   $('definition').textContent = d.def || '（暂无释义）';
   document.querySelector('.draft-note').textContent = d.origin === 'draft'
-    ? '本词来自 AI 扩展词库（自动扩充、尚未逐条人工审校），释义供参考。'
-    : '词库为教学草稿，释义尚未逐条专家审校，欢迎指正。';
+    ? '本词来自扩展词库，释义供参考。'
+    : '释义供参考，欢迎指正。';
 
   const sent = currentSentence();
   const ctxBox = $('termContext');
@@ -691,14 +691,14 @@ function renderLibrary() {
     card.appendChild(make('div', 'word-def', (d.def || '').slice(0, 90)));
     const foot = make('div', 'word-footer', '');
     const badge = make('span', 'badge ' + (isD ? 'draft' : d.origin === 'personal' ? 'local' : 'core'),
-      isD ? 'AI 扩展 · 待审校' : d.origin === 'personal' ? '我的词条' : '精华词条');
+      isD ? '普通词条' : d.origin === 'personal' ? '我的词条' : '精华词条');
     foot.appendChild(badge);
     if ((d.aliases || []).length) foot.appendChild(make('span', 'badge', d.aliases[0]));
     card.appendChild(foot);
     card.addEventListener('click', () => openEntry(t));
     box.appendChild(card);
   });
-  $('libraryCount').textContent = '共 ' + list.length + ' 条 · 第 ' + state.page + '/' + pages + ' 页（实线卡片：精华词条；虚线卡片：AI 扩展草稿）';
+  $('libraryCount').textContent = '共 ' + list.length + ' 条 · 第 ' + state.page + '/' + pages + ' 页（实线卡片：精华词条；虚线卡片：扩展词条）';
   $('pageLabel').textContent = state.page + ' / ' + pages;
   $('prevPageBtn').disabled = state.page <= 1;
   $('nextPageBtn').disabled = state.page >= pages;
@@ -726,7 +726,7 @@ function openEntry(term) {
   entryTerm = term;
   const isD = (d.origin || 'core') === 'draft';
   $('entryTitle').textContent = term;
-  $('entryMeta').textContent = (d.cat || '') + ' · ' + (isD ? 'AI 扩展草稿（尚未人工审校）' : d.origin === 'personal' ? '我的词条' : '精华词条');
+  $('entryMeta').textContent = (d.cat || '') + ' · ' + (isD ? '普通词条' : d.origin === 'personal' ? '我的词条' : '精华词条');
   $('entryDef').textContent = d.def || '—';
   const ea = $('entryAnalogy');
   if (d.analogy) { ea.hidden = false; ea.textContent = '💡 ' + d.analogy; } else ea.hidden = true;
@@ -774,7 +774,7 @@ function renderHelp() {
   const secs = [
     ['三分钟上手', [
       ['① 导入文献', '阅读论文页点「打开 / 粘贴论文」上传 PDF（≤25MB）或直接粘贴英文段落；工具栏「示例」随时载入范文练习。'],
-      ['② 点击高亮词', '紫色实线为精华词条（人工精修、带类比与关联）；青色虚线为 AI 扩展词条（覆盖广、待审校）。点击任意词，右侧滑出解释面板。'],
+      ['② 点击高亮词', '紫色实线为精华词条（人工精修、带类比与关联）；青色虚线为扩展词条（覆盖广）。点击任意词，右侧滑出解释面板。'],
       ['③ 双源对照', '面板先看本地词库释义（含类比、相关词、原句上下文）；再点「✨ AI 深度解析」生成结合上下文的分层解释。']
     ]],
     ['AI 深度解析', [
@@ -790,7 +790,7 @@ function renderHelp() {
     ['数据与隐私', [
       ['数据管理', '右上角「我」→ 数据管理：收藏、笔记、个人词条、反馈全部只存在本机浏览器，可导出 JSON 备份或一键清除。'],
       ['自定义 API Key', '演示版未启用。正式部署时管理员在 Worker 环境变量设 BYOK_ENABLED=true，此入口自动开放——用户填自己的 Key，请求直走用户额度，平台不计费。'],
-      ['离线词库', '词库分两层：精华词条（人工整理）+ AI 扩展草稿（量大、持续审校），总数 2000+，离线可用。']
+      ['离线词库', '词库分两层：精华词条 + 扩展词条，总数 2600+，离线可用。']
     ]],
     ['常见问题', [
       ['点词没反应？', '扫描版 PDF 提不出文字，请改用文字版 PDF 或直接粘贴；词库未收录的词可先「＋ 添加自己的词条」。'],
