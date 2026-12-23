@@ -224,18 +224,175 @@ window.TL_DEMO = {
 };
 
 window.TL_PAPERS = [
-  { title: 'U-Net: Convolutional Networks for Biomedical Image Segmentation', year: '2015', tags: '分割网络 · 入门',
-    abstract: 'U-Net 提出编码器-解码器结构与跳跃连接，在小样本医学图像上取得高质量分割。 encoder 逐步下采样提取语义特征，decoder 上采样恢复分辨率，skip connection 把浅层细节直接传给深层，是后续分割网络的基础骨架。' },
-  { title: 'Attention Is All You Need', year: '2017', tags: 'Transformer · 基础',
-    abstract: '提出 Transformer：完全基于 self-attention 的序列模型，用多头注意力并行捕捉不同位置关系，配合位置编码保留顺序信息。它取代循环神经网络成为大语言模型的主流架构，也催生了 ViT 等视觉变体。' },
-  { title: 'An Image Is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT)', year: '2021', tags: '视觉 Transformer',
-    abstract: 'ViT 把图像切成固定大小的 patch，展平后作为 token 送入 Transformer。在超大规模数据上预训练后，ViT 超过卷积神经网络；但在中小数据上仍需数据增强与正则化支撑。' },
-  { title: 'Swin Transformer: Hierarchical Vision Transformer using Shifted Windows', year: '2021', tags: '视觉 Transformer · 进阶',
-    abstract: 'Swin Transformer 用移位窗口计算局部 self-attention，再以 patch merging 构建层次特征，计算量随图像尺寸线性增长，可作为检测与分割的通用骨干网络。' },
-  { title: 'Focal Loss for Dense Object Detection', year: '2018', tags: '损失函数',
-    abstract: '针对类别极度不均衡的一阶段检测，Focal 损失函数给易分样本降权，让训练聚焦难分样本，是处理 imbalanced data 的代表性方法。' },
-  { title: 'Deep Residual Learning for Image Recognition (ResNet)', year: '2016', tags: '网络结构 · 基础',
-    abstract: 'ResNet 用残差连接让梯度直接回传，解决了深层网络的梯度消失问题，使上百层网络可训练，是理解 skip connection 与梯度流的关键工作。' },
-  { title: '公式渲染演示（功能专题 · 非论文导读）', year: '功能演示', tags: '演示 · 不计入导读', demo: true,
-    abstract: '这不是论文，而是公式自动渲染功能的演示板，不计入六篇导读。正文公式以 LaTeX 源码写入，页面加载时由 KaTeX 自动排版为印刷体；在任何论文里粘贴带 LaTeX 源码的段落，看到的就是同样的效果。\n\n先复习几个老朋友。欧拉公式被公认为最美的数学公式：$$e^{i\\pi}+1=0$$ 它把自然常数、虚数单位、圆周率和 0、1 这五个最重要的常数连在一个等式里。\n\n概率与统计方向，高斯积分是很多推导的起点：$$\\int_{-\\infty}^{+\\infty}e^{-x^2}\\,dx=\\sqrt{\\pi}$$ 贝叶斯定理告诉我们如何根据新证据更新信念：$$P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}$$\n\n深度学习方向，Softmax 把任意实数向量归一化为概率分布：$$\\sigma(z_i)=\\frac{e^{z_i}}{\\sum_{j=1}^{K}e^{z_j}}$$ 注意力机制是 Transformer 的核心，缩放点积形式写作：$$\\mathrm{Attention}(Q,K,V)=\\mathrm{Norm}\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V$$ 其中 Norm 就是上式 Softmax 的按行归一化。\n\n初等数学也来报到，一元二次方程的求根公式：$$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$\n\n以上公式全部实时渲染，无需插件；配合术语标记，读公式时遇到陌生符号，也能点旁边的术语回到词库查含义。' }
+  {
+    "id": "unet",
+    "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+    "short": "U-Net",
+    "year": "2015",
+    "tags": "分割网络",
+    "authors": "Olaf Ronneberger, Philipp Fischer, Thomas Brox",
+    "url": "https://arxiv.org/abs/1505.04597",
+    "pdf": "https://arxiv.org/pdf/1505.04597",
+    "question": "标注图像较少时，怎样兼顾整体语境与像素定位？",
+    "terms": [
+      "U-Net",
+      "编码器",
+      "解码器",
+      "跳跃连接",
+      "数据增强",
+      "生物医学图像分割"
+    ],
+    "abstract": "【导读】U-Net: Convolutional Networks for Biomedical Image Segmentation（2015）\n作者：Olaf Ronneberger, Philipp Fischer, Thomas Brox\n方向：分割网络　原文：https://arxiv.org/abs/1505.04597\n\n📌 研究问题\n标注图像较少时，怎样兼顾整体语境与像素定位？\n\n🔧 方法要点\n收缩路径提取语境，扩张路径恢复分辨率；跳跃连接把高分辨率特征送到解码端，配合数据增强训练。\n\n✅ 阅读核查\n先看网络结构图，再核对裁剪、增强、损失与数据划分。别把原始小样本实验理解成任何数据都不需标注。\n\n🧭 本文高频术语（点词查看解释）：\nU-Net、编码器、解码器、跳跃连接、数据增强、生物医学图像分割\n\n🔜 建议接着读：TransUNet、Swin-Unet"
+  },
+  {
+    "id": "dice",
+    "title": "Generalised Dice overlap as a deep learning loss function for highly unbalanced segmentations",
+    "short": "Generalised Dice",
+    "year": "2017",
+    "tags": "分割损失",
+    "authors": "Carole H Sudre, Wenqi Li, Tom Vercauteren, Sébastien Ourselin, M. Jorge Cardoso",
+    "url": "https://arxiv.org/abs/1707.03237",
+    "pdf": "https://arxiv.org/pdf/1707.03237",
+    "question": "小病灶占像素很少，怎样避免大区域支配训练？",
+    "terms": [
+      "广义Dice损失",
+      "Dice系数",
+      "类别不平衡",
+      "加权交叉熵",
+      "体素",
+      "学习率"
+    ],
+    "abstract": "【导读】Generalised Dice overlap as a deep learning loss function for highly unbalanced segmentations（2017）\n作者：Carole H Sudre, Wenqi Li, Tom Vercauteren, Sébastien Ourselin, M. Jorge Cardoso\n方向：分割损失　原文：https://arxiv.org/abs/1707.03237\n\n📌 研究问题\n小病灶占像素很少，怎样避免大区域支配训练？\n\n🔧 方法要点\n把广义 Dice 重叠度用于优化，并用类别体积相关权重重新平衡贡献；论文比较损失在不同不平衡程度和学习率下的表现。\n\n✅ 阅读核查\n分清评估用 Dice 与训练用 Dice 损失。检查权重公式、空类别处理、按批次还是逐图统计。\n\n🧭 本文高频术语（点词查看解释）：\n广义Dice损失、Dice系数、类别不平衡、加权交叉熵、体素、学习率\n\n🔜 建议接着读：Boundary Loss、Focal Loss"
+  },
+  {
+    "id": "focal",
+    "title": "Focal Loss for Dense Object Detection",
+    "short": "Focal Loss",
+    "year": "2017",
+    "tags": "检测与损失",
+    "authors": "Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, Piotr Dollár",
+    "url": "https://arxiv.org/abs/1708.02002",
+    "pdf": "https://arxiv.org/pdf/1708.02002",
+    "question": "大量容易分类的背景样本，为什么会淹没少量困难目标？",
+    "terms": [
+      "Focal Loss",
+      "交叉熵",
+      "难例挖掘",
+      "RetinaNet",
+      "密集目标检测",
+      "类别不平衡"
+    ],
+    "abstract": "【导读】Focal Loss for Dense Object Detection（2017）\n作者：Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, Piotr Dollár\n方向：检测与损失　原文：https://arxiv.org/abs/1708.02002\n\n📌 研究问题\n大量容易分类的背景样本，为什么会淹没少量困难目标？\n\n🔧 方法要点\n在交叉熵上加入随预测置信度变化的调制项，降低易样本贡献，并用 RetinaNet 检验该设计。\n\n✅ 阅读核查\n区分调制参数 γ 与类别权重 α；原始任务是目标检测，迁移到医学分割需重新验证。\n\n🧭 本文高频术语（点词查看解释）：\nFocal Loss、交叉熵、难例挖掘、RetinaNet、密集目标检测、类别不平衡\n\n🔜 建议接着读：Generalised Dice、Boundary Loss"
+  },
+  {
+    "id": "boundary",
+    "title": "Boundary loss for highly unbalanced segmentation",
+    "short": "Boundary Loss",
+    "year": "2019",
+    "tags": "分割损失",
+    "authors": "Hoel Kervadec, Jihene Bouchtiba, Christian Desrosiers, Eric Granger, Jose Dolz, Ismail Ben Ayed",
+    "url": "https://proceedings.mlr.press/v102/kervadec19a.html",
+    "pdf": "https://proceedings.mlr.press/v102/kervadec19a/kervadec19a.pdf",
+    "question": "只看区域重叠，会漏掉哪些轮廓误差？",
+    "terms": [
+      "边界损失",
+      "有符号距离图",
+      "区域损失",
+      "广义Dice损失",
+      "Hausdorff距离",
+      "轮廓积分"
+    ],
+    "abstract": "【导读】Boundary loss for highly unbalanced segmentation（2019）\n作者：Hoel Kervadec, Jihene Bouchtiba, Christian Desrosiers, Eric Granger, Jose Dolz, Ismail Ben Ayed\n方向：分割损失　原文：https://proceedings.mlr.press/v102/kervadec19a.html\n\n📌 研究问题\n只看区域重叠，会漏掉哪些轮廓误差？\n\n🔧 方法要点\n从轮廓距离出发，把边界信息改写为可结合网络概率输出的区域积分；和区域损失联合使用以补充形状信息。\n\n✅ 阅读核查\n核对有符号距离图的正负号、体素间距与组合权重。边界损失可以为负，不能直接当作重叠率。\n\n🧭 本文高频术语（点词查看解释）：\n边界损失、有符号距离图、区域损失、广义Dice损失、Hausdorff距离、轮廓积分\n\n🔜 建议接着读：Generalised Dice、EAGLE"
+  },
+  {
+    "id": "transunet",
+    "title": "TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation",
+    "short": "TransUNet",
+    "year": "2021",
+    "tags": "分割网络",
+    "authors": "Jieneng Chen, Yongyi Lu, Qihang Yu, Xiangde Luo, Ehsan Adeli, Yan Wang, Le Lu, Alan L. Yuille, Yuyin Zhou",
+    "url": "https://arxiv.org/abs/2102.04306",
+    "pdf": "https://arxiv.org/pdf/2102.04306",
+    "question": "局部卷积如何结合全局关系，同时保留细节？",
+    "terms": [
+      "TransUNet",
+      "Transformer",
+      "图像块",
+      "长程依赖",
+      "跳跃连接",
+      "多器官分割"
+    ],
+    "abstract": "【导读】TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation（2021）\n作者：Jieneng Chen, Yongyi Lu, Qihang Yu, Xiangde Luo, Ehsan Adeli, Yan Wang, Le Lu, Alan L. Yuille, Yuyin Zhou\n方向：分割网络　原文：https://arxiv.org/abs/2102.04306\n\n📌 研究问题\n局部卷积如何结合全局关系，同时保留细节？\n\n🔧 方法要点\n将卷积特征图切成 token 送进 Transformer 编码，再由解码器与高分辨率特征融合，恢复分割输出。\n\n✅ 阅读核查\n对照 CNN、Transformer 与混合编码器的消融；注意预训练和输入分辨率是否一致。\n\n🧭 本文高频术语（点词查看解释）：\nTransUNet、Transformer、图像块、长程依赖、跳跃连接、多器官分割\n\n🔜 建议接着读：U-Net、Swin-Unet"
+  },
+  {
+    "id": "swinunet",
+    "title": "Swin-Unet: Unet-like Pure Transformer for Medical Image Segmentation",
+    "short": "Swin-Unet",
+    "year": "2021",
+    "tags": "分割网络",
+    "authors": "Hu Cao, Yueyue Wang, Joy Chen, Dongsheng Jiang, Xiaopeng Zhang, Qi Tian, Manning Wang",
+    "url": "https://arxiv.org/abs/2105.05537",
+    "pdf": "https://arxiv.org/pdf/2105.05537",
+    "question": "能否用分层 Transformer 完成 U 形编码与解码？",
+    "terms": [
+      "Swin-Unet",
+      "Swin Transformer",
+      "移位窗口",
+      "块合并",
+      "块扩展",
+      "编码器"
+    ],
+    "abstract": "【导读】Swin-Unet: Unet-like Pure Transformer for Medical Image Segmentation（2021）\n作者：Hu Cao, Yueyue Wang, Joy Chen, Dongsheng Jiang, Xiaopeng Zhang, Qi Tian, Manning Wang\n方向：分割网络　原文：https://arxiv.org/abs/2105.05537\n\n📌 研究问题\n能否用分层 Transformer 完成 U 形编码与解码？\n\n🔧 方法要点\n用 Swin Transformer 的移位窗口提取分层特征，以块扩展恢复分辨率，再配合跳跃连接融合不同层信息。\n\n✅ 阅读核查\n比较窗口内注意力与跨窗口交互；检查块合并、块扩展如何改变张量尺寸。此处记录 2021 年预印本。\n\n🧭 本文高频术语（点词查看解释）：\nSwin-Unet、Swin Transformer、移位窗口、块合并、块扩展、编码器\n\n🔜 建议接着读：U-Net、TransUNet"
+  },
+  {
+    "id": "eagle",
+    "title": "EAGLE: an edge-aware gradient localization enhanced loss for CT image reconstruction",
+    "short": "EAGLE",
+    "year": "2025",
+    "tags": "CT重建",
+    "authors": "Yipeng Sun, Yixing Huang, Zeyu Yang, Linda-Sophie Schneider, Mareike Thies, Mingxuan Gu, Siyuan Mei, Siming Bayer, Frank G. Zöllner, Andreas Maier",
+    "url": "https://doi.org/10.1117/1.JMI.12.1.014001",
+    "pdf": "",
+    "question": "像素误差可能抹掉哪些细节？怎样让 CT 重建目标也关注边缘和梯度变化？",
+    "terms": [
+      "EAGLE损失",
+      "梯度方差",
+      "频谱分析",
+      "低剂量CT",
+      "视野扩展",
+      "LPIPS",
+      "均方误差",
+      "结构相似性"
+    ],
+    "abstract": "【导读】EAGLE: an edge-aware gradient localization enhanced loss for CT image reconstruction（2025）\n作者：Yipeng Sun, Yixing Huang, Zeyu Yang, Linda-Sophie Schneider, Mareike Thies, Mingxuan Gu, Siyuan Mei, Siming Bayer, Frank G. Zöllner, Andreas Maier\n方向：CT重建　原文：https://doi.org/10.1117/1.JMI.12.1.014001\n\n📌 研究问题\n像素误差可能抹掉哪些细节？怎样让 CT 重建目标也关注边缘和梯度变化？\n\n🔧 方法要点\nEagle-Loss 将梯度图切成局部块，计算块内变化形成方差图，再在频域分析关键特征，旨在改善重建锐度和边缘定义。\n\n✅ 阅读核查\n原文评估低剂量 CT、视野扩展和光子计数 CT 超分辨，并将损失整合到多种网络和 ART 正则项中。分清论文报告的图像质量指标与临床诊断结局。\n\n🧭 本文高频术语（点词查看解释）：\nEAGLE损失、梯度方差、频谱分析、低剂量CT、视野扩展、LPIPS、均方误差、结构相似性\n\n🔜 建议接着读：Boundary Loss、NLOS 人体运动"
+  },
+  {
+    "id": "nlos",
+    "title": "Non-Line-of-Sight Estimation of Fast Human Motion with Slow Scanning Imagers",
+    "short": "NLOS 人体运动",
+    "year": "2024",
+    "tags": "非视域成像",
+    "authors": "Javier Grau Chopite, Patrick Hähn, Matthias B. Hullin",
+    "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/12133_ECCV_2024_paper.php",
+    "pdf": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/12133.pdf",
+    "question": "逐点扫描一帧期间人持续移动，墙面上的间接反射会怎样混合多个姿态？",
+    "terms": [
+      "非视域成像",
+      "飞行时间",
+      "瞬态图像",
+      "运动偏斜",
+      "人体姿态估计",
+      "中继墙",
+      "光锥变换",
+      "扫描频率"
+    ],
+    "abstract": "【导读】Non-Line-of-Sight Estimation of Fast Human Motion with Slow Scanning Imagers（2024）\n作者：Javier Grau Chopite, Patrick Hähn, Matthias B. Hullin\n方向：非视域成像　原文：https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/12133_ECCV_2024_paper.php\n\n📌 研究问题\n逐点扫描一帧期间人持续移动，墙面上的间接反射会怎样混合多个姿态？\n\n🔧 方法要点\n论文分析动态场景与扫描硬件的时空错位，提出显式整合 motion skew 的动态成像模型，并据此构建人体姿态估计基线。\n\n✅ 阅读核查\n原文指出慢扫描可产生系统性时空偏斜，静态重建会因此不可靠。对照真实慢扫描与仿真设置，读清测量时间、成像模型与姿态误差定义。\n\n🧭 本文高频术语（点词查看解释）：\n非视域成像、飞行时间、瞬态图像、运动偏斜、人体姿态估计、中继墙、光锥变换、扫描频率\n\n🔜 建议接着读：EAGLE"
+  },
+  {
+    "title": "公式渲染演示（功能专题 · 非论文导读）",
+    "year": "功能演示",
+    "tags": "演示 · 不计入导读",
+    "demo": true,
+    "abstract": "这不是论文，而是公式自动渲染功能的演示板，不计入六篇导读。正文公式以 LaTeX 源码写入，页面加载时由 KaTeX 自动排版为印刷体；在任何论文里粘贴带 LaTeX 源码的段落，看到的就是同样的效果。\n\n先复习几个老朋友。欧拉公式被公认为最美的数学公式：$$e^{i\\pi}+1=0$$ 它把自然常数、虚数单位、圆周率和 0、1 这五个最重要的常数连在一个等式里。\n\n概率与统计方向，高斯积分是很多推导的起点：$$\\int_{-\\infty}^{+\\infty}e^{-x^2}\\,dx=\\sqrt{\\pi}$$ 贝叶斯定理告诉我们如何根据新证据更新信念：$$P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}$$\n\n深度学习方向，Softmax 把任意实数向量归一化为概率分布：$$\\sigma(z_i)=\\frac{e^{z_i}}{\\sum_{j=1}^{K}e^{z_j}}$$ 注意力机制是 Transformer 的核心，缩放点积形式写作：$$\\mathrm{Attention}(Q,K,V)=\\mathrm{Norm}\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V$$ 其中 Norm 就是上式 Softmax 的按行归一化。\n\n初等数学也来报到，一元二次方程的求根公式：$$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$\n\n以上公式全部实时渲染，无需插件；配合术语标记，读公式时遇到陌生符号，也能点旁边的术语回到词库查含义。"
+  }
 ];

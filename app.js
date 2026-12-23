@@ -755,7 +755,8 @@ function loadPapers() {
     const card = make('div', 'paper-card' + (p.demo ? ' demo-card' : ''), '');
     card.appendChild(make('div', p.demo ? 'badge demo-badge' : 'badge', p.tags || '论文'));
     card.appendChild(make('h2', '', p.title));
-    card.appendChild(make('p', '', (p.year || '') + (p.abstract ? ' · ' + p.abstract.slice(0, 120) + '…' : '')));
+    card.appendChild(make('p', '', (p.year || '') + (p.authors ? ' · ' + p.authors : '')));
+    if (p.question) card.appendChild(make('p', 'q', '📌 ' + p.question));
     const btn = make('button', 'btn small', '设为正文');
     btn.addEventListener('click', () => {
       setDocText(p.title, p.abstract || '（该论文暂无导读文本）', p.year || '');
