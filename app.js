@@ -752,8 +752,8 @@ function loadPapers() {
   const box = $('paperShelf');
   box.textContent = '';
   list.forEach(p => {
-    const card = make('div', 'paper-card', '');
-    card.appendChild(make('div', 'badge', p.tags || '论文'));
+    const card = make('div', 'paper-card' + (p.demo ? ' demo-card' : ''), '');
+    card.appendChild(make('div', p.demo ? 'badge demo-badge' : 'badge', p.tags || '论文'));
     card.appendChild(make('h2', '', p.title));
     card.appendChild(make('p', '', (p.year || '') + (p.abstract ? ' · ' + p.abstract.slice(0, 120) + '…' : '')));
     const btn = make('button', 'btn small', '设为正文');
@@ -951,5 +951,20 @@ function init() {
     document.body.classList.contains('sheet-open') ? closeSheet() : openSheet();
   });
   $('sheetCloseBtn').addEventListener('click', closeSheet);
+
+  /* 微信内置浏览器：弹引导图，提示"在浏览器中打开" */
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    let seen = false;
+    try { seen = !!sessionStorage.getItem('tl.wxguide'); } catch (e) {}
+    const wg = document.getElementById('wxGuide');
+    if (wg && !seen) wg.hidden = false;
+  }
+}
+
+/* ---------- 微信引导 ---------- */
+function wxGuideDismiss() {
+  const g = document.getElementById('wxGuide');
+  if (g) g.hidden = true;
+  try { sessionStorage.setItem('tl.wxguide', '1'); } catch (e) {}
 }
 document.addEventListener('DOMContentLoaded', init);

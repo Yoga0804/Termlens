@@ -235,5 +235,7 @@ window.TL_PAPERS = [
   { title: 'Focal Loss for Dense Object Detection', year: '2018', tags: '损失函数',
     abstract: '针对类别极度不均衡的一阶段检测，Focal 损失函数给易分样本降权，让训练聚焦难分样本，是处理 imbalanced data 的代表性方法。' },
   { title: 'Deep Residual Learning for Image Recognition (ResNet)', year: '2016', tags: '网络结构 · 基础',
-    abstract: 'ResNet 用残差连接让梯度直接回传，解决了深层网络的梯度消失问题，使上百层网络可训练，是理解 skip connection 与梯度流的关键工作。' }
+    abstract: 'ResNet 用残差连接让梯度直接回传，解决了深层网络的梯度消失问题，使上百层网络可训练，是理解 skip connection 与梯度流的关键工作。' },
+  { title: '公式渲染演示（功能专题 · 非论文导读）', year: '功能演示', tags: '演示 · 不计入导读', demo: true,
+    abstract: '这不是论文，而是公式自动渲染功能的演示板，不计入六篇导读。正文公式以 LaTeX 源码写入，页面加载时由 KaTeX 自动排版为印刷体；在任何论文里粘贴带 LaTeX 源码的段落，看到的就是同样的效果。\n\n先复习几个老朋友。欧拉公式被公认为最美的数学公式：$$e^{i\\pi}+1=0$$ 它把自然常数、虚数单位、圆周率和 0、1 这五个最重要的常数连在一个等式里。\n\n概率与统计方向，高斯积分是很多推导的起点：$$\\int_{-\\infty}^{+\\infty}e^{-x^2}\\,dx=\\sqrt{\\pi}$$ 贝叶斯定理告诉我们如何根据新证据更新信念：$$P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}$$\n\n深度学习方向，Softmax 把任意实数向量归一化为概率分布：$$\\sigma(z_i)=\\frac{e^{z_i}}{\\sum_{j=1}^{K}e^{z_j}}$$ 注意力机制是 Transformer 的核心，缩放点积形式写作：$$\\mathrm{Attention}(Q,K,V)=\\mathrm{Norm}\\left(\\frac{QK^{\\top}}{\\sqrt{d_k}}\\right)V$$ 其中 Norm 就是上式 Softmax 的按行归一化。\n\n初等数学也来报到，一元二次方程的求根公式：$$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$\n\n以上公式全部实时渲染，无需插件；配合术语标记，读公式时遇到陌生符号，也能点旁边的术语回到词库查含义。' }
 ];
